@@ -254,14 +254,17 @@ def user_name():
 
 @app.route('/log_in',methods=['POST','GET'])
 def log_in():
+    print(f"=========Passs")
     if "user_id" in session:
         return redirect(url_for("dashboard"))
     error=None
     if request.method=='POST':
         username = request.form.get("username")
         password = request.form.get("password")
+        print(f"-============={username},   {password}")
         try:
             user = User.query.filter_by(username=username).first()
+            print(f"======={user}")
             if user is None or not check_password_hash(user.password, password):
                 raise ValueError("Invalid Email or Password")
             session["user_id"] = user.id
@@ -286,8 +289,6 @@ def dashboard():
         return redirect(url_for("log_in"))
     name=session['name']
     query = Task.query.filter_by(user_id=session["user_id"], milestone_id=None, pomodoro_id=None)
-    # for ann in query:
-    #     print(f"=============================={ann}")
     if sort == "priority":
         query = query.order_by(case((Task.priority == "High", 1),(Task.priority == "Medium", 2),(Task.priority == "Low", 3),))
     elif sort == "name":
@@ -1530,9 +1531,12 @@ with app.app_context():
     if os.environ.get("RESET_DB") == "True":
         db.drop_all()
         db.create_all()
+        new_user = User(username='Test-app@1324',name='Uknown',password=generate_password_hash('Test-app@1324'),last_login=datetime.now(timezone.utc))
+        db.session.add(new_user)
+        db.session.commit()
     else:
         db.create_all()
 if __name__ == "__main__":
-    app.run(debug=True)
     # app.run(host="0.0.0.0", port=5000)
+    app.run(debug=True)
     print("================ Application Stoped ================")

@@ -71,6 +71,9 @@ python main.py
 --------------
 ## Live Demo
 [Check out the live demo website.](https://smartplanner.ayman.hackclub.app/)
+For test, Login with:
+username: Test-app@1324
+password: Test-app@1324
 
 --------------
 ## What I used AI for
