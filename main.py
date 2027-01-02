@@ -254,23 +254,21 @@ def user_name():
 
 @app.route('/log_in',methods=['POST','GET'])
 def log_in():
-    print(f"=========Passs")
     if "user_id" in session:
         return redirect(url_for("dashboard"))
     error=None
     if request.method=='POST':
         username = request.form.get("username")
         password = request.form.get("password")
-        print(f"-============={username},   {password}")
         try:
             user = User.query.filter_by(username=username).first()
-            print(f"======={user}")
             if user is None or not check_password_hash(user.password, password):
                 raise ValueError("Invalid Email or Password")
             session["user_id"] = user.id
             session["username"] = user.username
             session["name"] = user.name
             session['streak'] = user.streak
+            session.permanent = True
             purge_expired_tasks()
             return redirect(url_for("dashboard"))
         except ValueError as e:
@@ -341,7 +339,6 @@ def quickadd():
         prompt=request.form.get('quickadd_prompt')
         tasks=ai_models.quick_add(prompt)
         created_tasks=[]
-        print(tasks)
         if not tasks:
             response = make_response("",200)
             response.headers['HX-Trigger'] = 'quick_add_error'
@@ -1504,14 +1501,12 @@ def new_pmd_session():
         except Exception as e:
             return f'''<p>Message: Error; {e}</p>'''
     projects = Project.query.filter_by(user_id=session['user_id']).all()
-    print(projects)
     return render_template("pomodoro/new_pmd_session.html", title="New Session", projects=projects, name=session['name'],streak=session['streak'])
 @app.route("/pomodoro/finish-session", methods=["POST"])
 @login_required
 def pmd_session():
     completed_tasks = request.form.getlist("task")
     for task in completed_tasks:
-        print(f"============================================{task}")
         task = Task.query.filter_by(user_id=session["user_id"], id=task).first_or_404()
         task.completed = True
     db.session.commit()
